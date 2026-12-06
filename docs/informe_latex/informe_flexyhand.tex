@@ -1,0 +1,800 @@
+\documentclass[11pt,letterpaper]{article}
+
+% ------------------------------------------------------------
+% Paquetes
+% ------------------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm,headheight=40pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,angles,quotes,decorations.markings}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+% ------------------------------------------------------------
+% Idioma (sin babel, para compilar en cualquier instalación)
+% Si su compilador tiene babel-spanish (Overleaf sí), puede
+% reemplazar este bloque por: \usepackage[spanish]{babel}
+% ------------------------------------------------------------
+\renewcommand{\figurename}{Figura}
+\renewcommand{\tablename}{Tabla}
+\renewcommand{\refname}{Referencias}
+\renewcommand{\contentsname}{Contenido}
+
+% ------------------------------------------------------------
+% Colores y estilo UdeA
+% ------------------------------------------------------------
+\definecolor{udea}{RGB}{13,105,57}
+\definecolor{tendon}{RGB}{55,138,221}
+\definecolor{fuerza}{RGB}{216,90,48}
+\definecolor{gris}{RGB}{136,135,128}
+
+\titleformat{\section}{\Large\bfseries\color{udea}}{\thesection.}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries\color{udea}}{\thesubsection}{0.6em}{}
+\captionsetup{labelfont={bf,color=udea},font=small}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\includegraphics[height=0.9cm]{logo-udea.png}}
+\fancyhead[R]{\small\color{udea} Biomecánica Computacional}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrule}{{\color{udea}\hrule height 0.8pt}}
+
+% Estilos TikZ
+\tikzset{
+  barra/.style={line width=3pt, gris, line cap=round, line join=round},
+  eje/.style={draw=fuerza, line width=1pt, fill=white},
+  tend/.style={tendon, line width=1.4pt, -{Stealth[length=3mm]}},
+  tendint/.style={tendon, line width=1pt, dashed},
+  fza/.style={fuerza, line width=1.4pt, -{Stealth[length=3mm]}},
+  reac/.style={black!70, line width=1.1pt, -{Stealth[length=2.6mm]}},
+  cota/.style={gris, line width=0.5pt, {Stealth[length=1.8mm]}-{Stealth[length=1.8mm]}},
+  prolong/.style={gris, line width=0.5pt, dash pattern=on 3pt off 2pt},
+  brazo/.style={black!60, line width=0.6pt, dotted},
+  angulo/.style={fuerza, line width=0.8pt},
+}
+
+\begin{document}
+
+% ------------------------------------------------------------
+% Portada
+% ------------------------------------------------------------
+\begin{titlepage}
+\thispagestyle{empty}
+\centering
+\includegraphics[width=0.75\textwidth]{logo-udea.png}\\[1.5cm]
+
+{\large Facultad de Ingeniería}\\[0.2cm]
+{\large Programa de Bioingeniería}\\[0.2cm]
+{\large Biomecánica Computacional}\\[2cm]
+
+{\color{udea}\rule{\textwidth}{1.2pt}}\\[0.5cm]
+{\LARGE\bfseries\color{udea} Prótesis Flexy Hand para amputación transradial}\\[0.4cm]
+{\Large Diagrama de cuerpo libre, torques articulares,\\[0.1cm]
+efecto del brazo de palanca del tendón flexor y análisis de agarre}\\[0.3cm]
+{\color{udea}\rule{\textwidth}{1.2pt}}\\[2.5cm]
+
+{\large\bfseries Integrantes}\\[0.3cm]
+{\large Alejandro Loturco Acevedo}\\
+{\large Ruben Dario Caro Lopez}\\[1.5cm]
+
+{\large\bfseries Profesora}\\[0.3cm]
+{\large Juliana Uribe Pérez}\\[2cm]
+
+\vfill
+{\large Medellín, noviembre de 2026}
+\end{titlepage}
+
+% ------------------------------------------------------------
+\section{Objetivo}
+% ------------------------------------------------------------
+Plantear el diagrama de cuerpo libre (DCL) del dedo índice de la prótesis Flexy Hand diseñada, calcular el torque en las articulaciones metacarpofalángica (MCP), interfalángica proximal (PIP) e interfalángica distal (DIP), y comparar teóricamente dos diseños en los que el tendón flexor se ubica a $3\,\mathrm{mm}$ y a $6\,\mathrm{mm}$ del eje de rotación de la articulación, en términos de la tensión requerida y del desplazamiento del tendón. Además, determinar los tipos de agarre que permite la mano, el tamaño máximo y mínimo de los objetos que puede sujetar, y analizar el agarre de dos objetos de geometrías diferentes.
+
+% ------------------------------------------------------------
+\section{Parámetros geométricos del diseño}
+% ------------------------------------------------------------
+Las dimensiones se midieron directamente sobre el modelo CAD del dedo (Fusion 360), en el plano medio de las falanges.
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Centro de rotación equivalente.} Cada articulación del diseño es un eslabón con dos pivotes (un agujero de $4.5\,\mathrm{mm}$ en cada falange). Se tomó el \emph{punto medio del eslabón} como centro de rotación equivalente de la articulación.
+  \item \textbf{Longitudes $L_1$, $L_2$, $L_3$.} Se midieron entre los centros de rotación equivalentes consecutivos. $L_3$ va desde el centro de la DIP hasta la punta del dedo, donde se supone aplicada la fuerza de contacto.
+  \item \textbf{Brazo del tendón $r$.} El camino del nylon es una curva (spline). Se midió la \emph{distancia mínima} entre el centro de rotación y la línea central del camino del nylon. Esa distancia es perpendicular a la tangente del tendón y, por lo tanto, es el brazo de palanca de la tensión.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{Dimensiones del dedo medidas en el CAD.}
+\label{tab:geom}
+\begin{tabular}{l l c c}
+\toprule
+Articulación & Segmento distal a la articulación & Longitud (m) & Brazo del tendón $r$ (m) \\
+\midrule
+MCP & Falange proximal, $L_1$ & 0.037267 & $r_{MCP} = 0.008165$ \\
+PIP & Falange media, $L_2$    & 0.024936 & $r_{PIP} = 0.006627$ \\
+DIP & Falange distal, $L_3$   & 0.020997 & $r_{DIP} = 0.004680$ \\
+\midrule
+\multicolumn{2}{l}{Longitud total del dedo} & 0.083200 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+El brazo del tendón aumenta de la DIP a la MCP, que es la articulación que soporta el mayor torque.
+
+% ------------------------------------------------------------
+\section{Supuestos del modelo}
+% ------------------------------------------------------------
+\begin{enumerate}[leftmargin=*]
+  \item Equilibrio estático ($\sum \vec F = 0$, $\sum M = 0$).
+  \item Se desprecia el peso de las falanges.
+  \item La fuerza de contacto $F$ se aplica en la punta del dedo y es perpendicular a la falange distal. Es el caso más desfavorable porque produce el mayor brazo de palanca.
+  \item El tendón es inextensible y no tiene fricción con los canales. Un solo hilo de nylon cruza las tres articulaciones, por lo que tiene la misma tensión $T$ en todas.
+  \item El brazo del tendón $r$ se mide con el dedo extendido y se considera constante durante la flexión.
+  \item En la MCP, el brazo $r_{MCP}$ se midió con el camino del nylon del dedo. En la realidad depende también de cómo entra el nylon al canal de la palma.
+\end{enumerate}
+
+$F$ es la fuerza de reacción que ejerce sobre el objeto. En el DCL del dedo se representa su reacción, de igual magnitud y sentido contrario, que tiende a \emph{extender} el dedo. La tensión $T$ del nylon, generada por la flexión del codo del usuario a través de los tensores del antebrazo, tiende a \emph{flexionarlo}. $F$ se deja como variable en todo el análisis.
+
+% ------------------------------------------------------------
+\section{Convención de ángulos}
+% ------------------------------------------------------------
+Cada ángulo se mide entre la prolongación del segmento anterior y el segmento siguiente (Figura~\ref{fig:angulos}). Con el dedo extendido, $\theta_1=\theta_2=\theta_3=0^\circ$.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1]
+  % palma
+  \draw[udea, fill=udea!10, line width=0.6pt, rounded corners=2pt] (-2.2,-0.45) rectangle (-0.25,0.45);
+  \node[udea] at (-1.22,0) {\small Palma};
+  \coordinate (M) at (0,0);
+  \coordinate (P) at ($(M)+(-20:3.7)$);
+  \coordinate (D) at ($(P)+(-50:2.5)$);
+  \coordinate (T) at ($(D)+(-80:2.1)$);
+  % prolongaciones
+  \draw[prolong] (M) -- ++(3.2,0);
+  \draw[prolong] (P) -- ++(-20:1.9);
+  \draw[prolong] (D) -- ++(-50:1.6);
+  % falanges
+  \draw[barra] (M) -- (P) -- (D) -- (T);
+  \foreach \c in {M,P,D} \draw[eje] (\c) circle (0.11);
+  % angulos
+  \draw[angulo] ($(M)+(1.4,0)$) arc (0:-20:1.4);
+  \node at ($(M)+(-10:1.75)$) {$\theta_1$};
+  \draw[angulo] ($(P)+(-20:1.0)$) arc (-20:-50:1.0);
+  \node at ($(P)+(-35:1.35)$) {$\theta_2$};
+  \draw[angulo] ($(D)+(-50:0.9)$) arc (-50:-80:0.9);
+  \node at ($(D)+(-65:1.25)$) {$\theta_3$};
+  % etiquetas
+  \node[above] at ($(M)+(0,0.5)$) {\small MCP};
+  \node[above] at ($(P)+(0,0.2)$) {\small PIP};
+  \node[right] at ($(D)+(0.2,0.1)$) {\small DIP};
+  \node[below left] at ($(M)!0.5!(P)$) {\small $L_1$};
+  \node[below left] at ($(P)!0.5!(D)$) {\small $L_2$};
+  \node[left] at ($(D)!0.5!(T)$) {\small $L_3$};
+  % fuerza
+  \draw[fza] ($(T)+(190:1.5)$) -- ($(T)+(190:0.12)$);
+  \node[fuerza,left] at ($(T)+(190:1.5)$) {$F$};
+  % leyenda
+  \node[align=left, anchor=west, font=\small] at (6.2,-2.0) {%
+    $\theta_1$: proximal vs.\ palma\\
+    $\theta_2$: media vs.\ proximal\\
+    $\theta_3$: distal vs.\ media\\
+    $F \perp$ falange distal};
+\end{tikzpicture}
+\caption{Convención de ángulos del dedo. Las líneas punteadas son las prolongaciones de cada segmento.}
+\label{fig:angulos}
+\end{figure}
+
+Como $F$ gira junto con la falange distal, los brazos de palanca solo dependen de los ángulos \emph{entre} falanges ($\theta_2$ y $\theta_3$), y $\theta_1$ no aparece en las ecuaciones. 
+
+% ------------------------------------------------------------
+\section{Diagramas de cuerpo libre y torques articulares}
+% ------------------------------------------------------------
+En cada articulación se aísla la parte del dedo que va desde el corte hasta la punta y se aplica $\sum M = 0$ respecto al centro de rotación. Las reacciones de la bisagra ($R_x$, $R_y$) pasan por el eje y no producen momento. El nylon se ``corta'' donde cruza la articulación; las fuerzas que el tendón ejerce sobre los canales dentro del cuerpo libre son internas y no se cuentan.
+
+% ---------------- DIP
+\subsection{Articulación DIP}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1]
+  \coordinate (O) at (0,0);
+  \coordinate (Tip) at (6,0);
+  \draw[barra] (O) -- (Tip);
+  \draw[gris, dashed, line width=0.6pt] (3.4,0) -- (3.4,-1.1);
+  \draw[eje] (O) circle (0.13);
+  \node[above left] at (-0.15,0.15) {\small DIP};
+  \node[above] at (4.5,0.1) {\small falange distal};
+  % reacciones
+  \draw[reac] (0,1.6) -- (0,0.18); \node[right] at (0.05,1.4) {$R_y$};
+  \draw[reac] (-1.6,0) -- (-0.18,0); \node[left] at (-1.6,0) {$R_x$};
+  % tendon
+  \draw[tend] (3.4,-1.1) -- (-2.0,-1.1);
+  \fill[tendon] (3.4,-1.1) circle (0.06);
+  \node[tendon,left] at (-2.0,-1.1) {$T$};
+  \draw[cota] (1.0,-0.05) -- (1.0,-1.05); \node[right] at (1.05,-0.55) {\small $r_{DIP}$};
+  % fuerza
+  \draw[fza] (6,-1.7) -- (6,-0.12); \node[fuerza,right] at (6.05,-1.3) {$F$};
+  % cota L3
+  \draw[gris,line width=0.4pt] (0,-2.0) -- (0,-2.5); \draw[gris,line width=0.4pt] (6,-2.0) -- (6,-2.5);
+  \draw[cota] (0,-2.3) -- (6,-2.3); \node[below] at (3,-2.35) {$L_3$};
+\end{tikzpicture}
+\caption{DCL de la falange distal, cortada en la DIP.}
+\label{fig:dip}
+\end{figure}
+
+$T$ produce un momento en sentido horario (flexión) y $F$ un momento en sentido antihorario (extensión):
+\begin{align}
+\sum M_{DIP} = 0 &\;\Rightarrow\; T\,r_{DIP} - F\,L_3 = 0
+\;\Rightarrow\; \boxed{T_{DIP} = \frac{F\,L_3}{r_{DIP}}}\\
+\sum F_x = 0 &\;\Rightarrow\; R_x = T, \qquad \sum F_y = 0 \;\Rightarrow\; R_y = F
+\end{align}
+Con los valores del diseño: $\tau_{DIP} = 0.020997\,F$ y $T_{DIP} = 4.487\,F$.
+
+% ---------------- PIP
+\subsection{Articulación PIP}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1]
+  \coordinate (O) at (0,0);
+  \coordinate (D) at (4,0);
+  \coordinate (Tip) at ($(D)+(-30:3.4)$);
+  \coordinate (LA1) at ($(Tip)+(60:1.6)$);
+  \coordinate (LA2) at ($(Tip)+(240:2.6)$);
+  \coordinate (Pie) at ($(LA1)!(O)!(LA2)$);
+  % prolongacion y linea de accion
+  \draw[prolong] (D) -- ++(1.9,0);
+  \draw[fuerza, line width=0.5pt, dash pattern=on 3pt off 2pt] (LA1) -- (LA2);
+  \draw[brazo] (O) -- (Pie);
+  % falanges
+  \draw[barra] (O) -- (D) -- (Tip);
+  \draw[eje] (O) circle (0.13);
+  \draw[gris, line width=0.8pt, fill=white] (D) circle (0.09);
+  % angulo
+  \draw[angulo] ($(D)+(1.1,0)$) arc (0:-30:1.1);
+  \node at ($(D)+(-15:1.45)$) {$\theta_3$};
+  % etiquetas
+  \node[above left] at (-0.15,0.15) {\small PIP};
+  \node[above] at (D) {\small DIP};
+  \node[above] at (2,0.1) {\small $L_2$ (media)};
+  \node[below left] at ($(D)!0.55!(Tip)$) {\small $L_3$ (distal)};
+  % reacciones
+  \draw[reac] (0,1.6) -- (0,0.18); \node[right] at (0.05,1.4) {$R_y$};
+  \draw[reac] (-1.6,0) -- (-0.18,0); \node[left] at (-1.6,0) {$R_x$};
+  % tendon
+  \draw[tendint] (0,-1.0) -- (2.2,-1.0);
+  \draw[tend] (0,-1.0) -- (-2.0,-1.0);
+  \node[tendon,left] at (-2.0,-1.0) {$T$};
+  \draw[cota] (-0.7,-0.05) -- (-0.7,-0.95); \node[left] at (-0.75,-0.5) {\small $r_{PIP}$};
+  % fuerza
+  \draw[fza] ($(Tip)+(240:1.6)$) -- ($(Tip)+(240:0.12)$);
+  \node[fuerza,left] at ($(Tip)+(240:1.6)$) {$F$};
+  \node[font=\small, align=center, anchor=north] at ($(O)!0.5!(Pie)+(0,-0.9)$) {brazo de $F$:\\ $L_3 + L_2\cos\theta_3$};
+\end{tikzpicture}
+\caption{DCL de las falanges media y distal, cortadas en la PIP. La línea punteada negra es el brazo de palanca de $F$ respecto a la PIP.}
+\label{fig:pip}
+\end{figure}
+
+El brazo de $F$ respecto a la PIP es la proyección, sobre el eje de la falange distal, del vector que va de la PIP a la punta: $L_3$ completo más la proyección de la falange media, $L_2\cos\theta_3$.
+\begin{equation}
+\sum M_{PIP} = 0 \;\Rightarrow\; T\,r_{PIP} - F\,(L_3 + L_2\cos\theta_3) = 0
+\;\Rightarrow\; \boxed{T_{PIP} = \frac{F\,(L_3 + L_2\cos\theta_3)}{r_{PIP}}}
+\end{equation}
+Con los valores del diseño: $T_{PIP} = F\,(3.168 + 3.763\cos\theta_3)$.
+
+% ---------------- MCP
+\subsection{Articulación MCP}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.95]
+  \coordinate (O) at (0,0);
+  \coordinate (P) at (5,0);
+  \coordinate (D) at ($(P)+(-30:3.4)$);
+  \coordinate (Tip) at ($(D)+(-60:2.8)$);
+  \coordinate (LA1) at ($(Tip)+(30:2.0)$);
+  \coordinate (LA2) at ($(Tip)+(210:4.4)$);
+  \coordinate (Pie) at ($(LA1)!(O)!(LA2)$);
+  \draw[prolong] (P) -- ++(1.9,0);
+  \draw[prolong] (D) -- ++(-30:1.6);
+  \draw[fuerza, line width=0.5pt, dash pattern=on 3pt off 2pt] (LA1) -- (LA2);
+  \draw[brazo] (O) -- (Pie);
+  \draw[barra] (O) -- (P) -- (D) -- (Tip);
+  \draw[eje] (O) circle (0.13);
+  \draw[gris, line width=0.8pt, fill=white] (P) circle (0.09);
+  \draw[gris, line width=0.8pt, fill=white] (D) circle (0.09);
+  \draw[angulo] ($(P)+(1.2,0)$) arc (0:-30:1.2);
+  \node at ($(P)+(-15:1.55)$) {$\theta_2$};
+  \draw[angulo] ($(D)+(-30:1.0)$) arc (-30:-60:1.0);
+  \node at ($(D)+(-45:1.35)$) {$\theta_3$};
+  \node[above left] at (-0.15,0.15) {\small MCP};
+  \node[above] at (P) {\small PIP};
+  \node[right] at ($(D)+(0.15,0.15)$) {\small DIP};
+  \node[above] at (2.5,0.1) {\small $L_1$ (proximal)};
+  \node[below left] at ($(P)!0.5!(D)$) {\small $L_2$};
+  \node[left] at ($(D)!0.5!(Tip)$) {\small $L_3$};
+  \draw[reac] (0,1.6) -- (0,0.18); \node[right] at (0.05,1.4) {$R_y$};
+  \draw[reac] (-1.6,0) -- (-0.18,0); \node[left] at (-1.6,0) {$R_x$};
+  \draw[tendint] (0,-1.2) -- (2.4,-1.2);
+  \draw[tend] (0,-1.2) -- (-2.0,-1.2);
+  \node[tendon,left] at (-2.0,-1.2) {$T$};
+  \draw[cota] (-0.7,-0.05) -- (-0.7,-1.15); \node[left] at (-0.75,-0.6) {\small $r_{MCP}$};
+  \draw[fza] ($(Tip)+(210:1.7)$) -- ($(Tip)+(210:0.12)$);
+  \node[fuerza,below] at ($(Tip)+(210:1.7)$) {$F$};
+  \node[font=\small, align=left, anchor=west] at ($(Pie)+(0.3,-0.2)$) {brazo de $F$:\\ $L_3 + L_2\cos\theta_3 + L_1\cos(\theta_2+\theta_3)$};
+\end{tikzpicture}
+\caption{DCL del dedo completo, cortado en la MCP.}
+\label{fig:mcp}
+\end{figure}
+
+Las reacciones de la PIP y la DIP son internas a este cuerpo libre. El brazo de $F$ suma la proyección de las tres falanges sobre el eje de la distal:
+\begin{equation}
+\sum M_{MCP} = 0 \;\Rightarrow\; \boxed{T_{MCP} = \frac{F\,\left[L_3 + L_2\cos\theta_3 + L_1\cos(\theta_2+\theta_3)\right]}{r_{MCP}}}
+\end{equation}
+Con los valores del diseño: $T_{MCP} = F\,\left[2.572 + 3.054\cos\theta_3 + 4.564\cos(\theta_2+\theta_3)\right]$.
+
+\subsection{Resumen de ecuaciones}
+
+\begin{table}[H]
+\centering
+\caption{Torque y tensión en cada articulación ($F$ en N, $\tau$ en N$\cdot$m, $T$ en N).}
+\label{tab:ecuaciones}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{l l l}
+\toprule
+Art. & Torque $\tau = F\,d$ & Tensión $T = \tau / r$ (diseño real) \\
+\midrule
+DIP & $F\,L_3$ & $4.487\,F$ \\
+PIP & $F\,(L_3 + L_2\cos\theta_3)$ & $F\,(3.168 + 3.763\cos\theta_3)$ \\
+MCP & $F\,[L_3 + L_2\cos\theta_3 + L_1\cos(\theta_2+\theta_3)]$ & $F\,[2.572 + 3.054\cos\theta_3 + 4.564\cos(\theta_2+\theta_3)]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Tensión requerida según la postura}
+
+Como un solo tendón cruza las tres articulaciones, la tensión necesaria para que ninguna se abra es la mayor de las tres:
+\begin{equation}
+T = \max\left(T_{DIP},\, T_{PIP},\, T_{MCP}\right)
+\end{equation}
+
+\begin{table}[H]
+\centering
+\caption{Coeficiente $T/F$ del diseño real para posturas con $\theta_2 = \theta_3 = \theta$.}
+\label{tab:postura}
+\begin{tabular}{c c c c l}
+\toprule
+$\theta$ & $T_{DIP}/F$ & $T_{PIP}/F$ & $T_{MCP}/F$ & Articulación crítica \\
+\midrule
+$0^\circ$  & 4.49 & 6.93 & \textbf{10.19} & MCP \\
+$15^\circ$ & 4.49 & 6.80 & \textbf{9.47}  & MCP \\
+$30^\circ$ & 4.49 & 6.43 & \textbf{7.50}  & MCP \\
+$45^\circ$ & 4.49 & \textbf{5.83} & 4.73 & PIP \\
+$60^\circ$ & 4.49 & \textbf{5.05} & 1.82 & PIP \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}[leftmargin=*]
+  \item Con el dedo extendido, $T = 10.19\,F$: el nylon debe jalar con unas diez veces la fuerza de agarre, porque el brazo de $F$ respecto a la MCP ($0.0832\,\mathrm{m}$) es unas diez veces mayor que $r_{MCP}$.
+  \item $T_{DIP}$ no depende de la postura, porque su brazo siempre es $L_3$.
+  \item Al flexionar el dedo, el brazo de $F$ respecto a la MCP disminuye y, a partir de unos $45^\circ$, la articulación crítica pasa a ser la PIP.
+  \item Si $\theta_2+\theta_3 > 90^\circ$, el término $L_1\cos(\theta_2+\theta_3)$ se vuelve negativo y $F$ deja de extender la MCP. Este es un límite de validez del modelo.
+  \item Como $T$ es mayor que lo que cada articulación necesita por separado, la DIP y la PIP tienen torque de sobra y tienden a cerrarse primero, hasta topar con su límite o con el objeto. Es el comportamiento típico de un dedo subactuado.
+\end{itemize}
+
+% ------------------------------------------------------------
+\section{Comparación teórica: tendón a 3 mm vs.\ 6 mm del eje}
+% ------------------------------------------------------------
+
+\subsection{Tensión necesaria para un mismo torque}
+
+En cualquier articulación el tendón produce $\tau = T\,r$. Si ambos diseños deben producir el mismo torque:
+\begin{equation}
+T = \frac{\tau}{r}
+\;\Rightarrow\;
+T_{A} = \frac{\tau}{0.003}, \qquad T_{B} = \frac{\tau}{0.006} = \frac{T_A}{2}
+\end{equation}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1]
+  % Diseno A
+  \begin{scope}
+    \node[udea,font=\bfseries] at (1.6,1.6) {Diseño A: $r = 0.003\,\mathrm{m}$};
+    \draw[angulo,-{Stealth[length=2mm]}] (-0.5,0.45) arc (150:30:0.58);
+    \node[font=\small] at (0,1.0) {mismo $\tau$};
+    \draw[barra] (0,0) -- (3.6,0);
+    \draw[eje] (0,0) circle (0.13);
+    \draw[gris,dashed] (1.8,0) -- (1.8,-0.5);
+    \draw[tend] (1.8,-0.5) -- (-1.6,-0.5);
+    \node[tendon,left] at (-1.6,-0.5) {$T_A$};
+    \draw[cota] (2.6,-0.03) -- (2.6,-0.47); \node[right,font=\small] at (2.65,-0.25) {$3\,\mathrm{mm}$};
+    \node[font=\small] at (1.0,-1.4) {$T_A = \tau/0.003$};
+  \end{scope}
+  % Diseno B
+  \begin{scope}[xshift=8.3cm]
+    \node[udea,font=\bfseries] at (1.6,1.6) {Diseño B: $r = 0.006\,\mathrm{m}$};
+    \draw[angulo,-{Stealth[length=2mm]}] (-0.5,0.45) arc (150:30:0.58);
+    \node[font=\small] at (0,1.0) {mismo $\tau$};
+    \draw[barra] (0,0) -- (3.6,0);
+    \draw[eje] (0,0) circle (0.13);
+    \draw[gris,dashed] (1.8,0) -- (1.8,-1.0);
+    \draw[tend] (1.8,-1.0) -- (0.1,-1.0);
+    \node[tendon,left] at (0.1,-1.0) {$T_B$};
+    \draw[cota] (2.6,-0.03) -- (2.6,-0.97); \node[right,font=\small] at (2.65,-0.5) {$6\,\mathrm{mm}$};
+    \node[font=\small] at (1.0,-1.6) {$T_B = \tau/0.006 = T_A/2$};
+  \end{scope}
+\end{tikzpicture}
+\caption{Para el mismo torque articular, duplicar el brazo del tendón reduce la tensión a la mitad (longitud de la flecha azul).}
+\label{fig:tension}
+\end{figure}
+
+Visto desde el otro lado, para una misma tensión $T$ el torque que produce el tendón en cada articulación es $\tau = T\,r$, de modo que con $r = 0.006\,\mathrm{m}$ se obtiene el doble de torque que con $r = 0.003\,\mathrm{m}$ (Tabla~\ref{tab:torque_r}).
+
+\begin{table}[H]
+\centering
+\caption{Torque articular producido por el tendón, $\tau = T\,r$, para cada brazo de palanca. Como ejemplo numérico se usa $T = 10\,\mathrm{N}$.}
+\label{tab:torque_r}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{l c c c c c c}
+\toprule
+ & \multicolumn{2}{c}{$r = 0.003\,\mathrm{m}$} & \multicolumn{2}{c}{$r = 0.006\,\mathrm{m}$} & \multicolumn{2}{c}{$r$ real} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Articulación & $\tau$ (N$\cdot$m) & $T=10\,\mathrm{N}$ & $\tau$ (N$\cdot$m) & $T=10\,\mathrm{N}$ & $\tau$ (N$\cdot$m) & $T=10\,\mathrm{N}$ \\
+\midrule
+DIP & $0.003\,T$ & 0.030 & $0.006\,T$ & 0.060 & $0.00468\,T$  & 0.047 \\
+PIP & $0.003\,T$ & 0.030 & $0.006\,T$ & 0.060 & $0.006627\,T$ & 0.066 \\
+MCP & $0.003\,T$ & 0.030 & $0.006\,T$ & 0.060 & $0.008165\,T$ & 0.082 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Coeficiente $T/F$ con el dedo extendido ($\theta_2=\theta_3=0^\circ$).}
+\label{tab:3vs6}
+\begin{tabular}{l c c c c}
+\toprule
+Articulación & Brazo de $F$ (m) & $r = 0.003\,\mathrm{m}$ & $r = 0.006\,\mathrm{m}$ & Diseño real \\
+\midrule
+DIP & 0.020997 & $7.00\,F$  & $3.50\,F$  & $4.49\,F$ \\
+PIP & 0.045933 & $15.31\,F$ & $7.66\,F$  & $6.93\,F$ \\
+MCP & 0.083200 & $27.73\,F$ & $13.87\,F$ & $10.19\,F$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Se usó el dedo extendido porque es el caso de máximo torque. La relación entre los dos diseños no depende de la postura: el brazo de $F$ es el mismo en ambos y se cancela,
+\begin{equation}
+\frac{T_B}{T_A} = \frac{F\,d/0.006}{F\,d/0.003} = \frac{1}{2}.
+\end{equation}
+Por ejemplo, con $\theta_2=\theta_3=30^\circ$, $T_{MCP}$ pasa de $20.41\,F$ a $10.21\,F$, y con $45^\circ$, de $12.88\,F$ a $6.44\,F$.
+
+\textbf{Respuesta:} el diseño con el tendón a $6\,\mathrm{mm}$ requiere \textbf{la mitad de la tensión} para producir el mismo torque articular. Como $R_x = T$, también reduce a la mitad la carga sobre las bisagras, el nylon y los anclajes.
+
+\subsection{Desplazamiento del tendón para un mismo ángulo}
+
+Al girar la articulación un ángulo $\Delta\theta$, el tendón se enrolla alrededor del eje como en una polea de radio $r$. La longitud de nylon que hay que jalar es la longitud de arco:
+\begin{equation}
+\Delta s = r\,\Delta\theta \qquad (\Delta\theta \text{ en radianes})
+\end{equation}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1]
+  \begin{scope}
+    \node[udea,font=\bfseries] at (0,2.2) {Diseño A: $r = 0.003\,\mathrm{m}$};
+    \draw[gris!70, dashed] (0,0) circle (0.75);
+    \draw[gris] (0,0) -- (0,-0.75); \draw[gris] (0,0) -- (-0.75,0);
+    \draw[tendon, line width=3pt, line cap=round] (0,-0.75) arc (270:180:0.75);
+    \draw[eje] (0,0) circle (0.1);
+    \node[font=\small] at (0.75,0.45) {$\Delta\theta = 90^\circ$};
+    \node[font=\small] at (0,-1.7) {$\Delta s = 0.003 \cdot \pi/2 = 0.00471\,\mathrm{m}$};
+  \end{scope}
+  \begin{scope}[xshift=7.5cm]
+    \node[udea,font=\bfseries] at (0,2.2) {Diseño B: $r = 0.006\,\mathrm{m}$};
+    \draw[gris!70, dashed] (0,0) circle (1.5);
+    \draw[gris] (0,0) -- (0,-1.5); \draw[gris] (0,0) -- (-1.5,0);
+    \draw[tendon, line width=3pt, line cap=round] (0,-1.5) arc (270:180:1.5);
+    \draw[eje] (0,0) circle (0.1);
+    \node[font=\small] at (0.9,0.45) {$\Delta\theta = 90^\circ$};
+    \node[font=\small] at (0,-2.0) {$\Delta s = 0.006 \cdot \pi/2 = 0.00942\,\mathrm{m}$};
+  \end{scope}
+\end{tikzpicture}
+\caption{El arco azul es la longitud de nylon que hay que jalar para flexionar la articulación $90^\circ$.}
+\label{fig:desplazamiento}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Desplazamiento del tendón para flexionar $90^\circ$ cada articulación.}
+\label{tab:desp}
+\begin{tabular}{l c c}
+\toprule
+Diseño & Por articulación (m) & Tres articulaciones (m) \\
+\midrule
+$r = 0.003\,\mathrm{m}$ & 0.00471 & 0.01414 \\
+$r = 0.006\,\mathrm{m}$ & 0.00942 & 0.02827 \\
+Diseño real (DIP / PIP / MCP) & 0.00735 / 0.01041 / 0.01283 & 0.03059 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Con el tendón a $6\,\mathrm{mm}$ hay que jalar \textbf{el doble de nylon} para alcanzar el mismo ángulo de flexión. Este resultado tampoco depende de la postura.
+
+\subsection{Interpretación: conservación del trabajo}
+
+El trabajo que hace el tendón es igual al que recibe la articulación:
+\begin{equation}
+T\,\Delta s = \tau\,\Delta\theta
+\end{equation}
+
+\begin{table}[H]
+\centering
+\caption{Compromiso entre fuerza y recorrido.}
+\label{tab:trabajo}
+\begin{tabular}{l c c c}
+\toprule
+Diseño & Tensión $T$ & Recorrido $\Delta s$ & $T\,\Delta s$ \\
+\midrule
+$r = 0.003\,\mathrm{m}$ & $\tau/0.003$ & $0.003\,\Delta\theta$ & $\tau\,\Delta\theta$ \\
+$r = 0.006\,\mathrm{m}$ & $\tau/0.006$ (mitad) & $0.006\,\Delta\theta$ (doble) & $\tau\,\Delta\theta$ (igual) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Para el mismo torque y el mismo ángulo, el producto $T\,\Delta s$ es constante: no es posible reducir la tensión sin aumentar el recorrido. Es el mismo principio de una palanca o una polea, que intercambia fuerza por distancia.
+
+% ============================================================
+\section{Modelo de agarre}
+% ============================================================
+Para estudiar los agarres se construyó un modelo plano interactivo en GeoGebra (archivo \texttt{Flexyhand\_agarre.ggb}). Representa la palma, el dedo índice y el pulgar en la vista lateral del CAD, con deslizadores para $\theta_1$, $\theta_2$, $\theta_3$ y el ángulo del pulgar $\theta_p$, y un objeto circular de radio variable.
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Origen:} centro de la MCP del índice. El eje $x$ apunta hacia la punta de los dedos y el eje $y$ hacia el dorso de la mano.
+  \item \textbf{Índice:} $L_1 = 37.267$, $L_2 = 24.936$, $L_3 = 20.997\,\mathrm{mm}$, con $0^\circ$ a $90^\circ$ por articulación.
+  \item \textbf{Pulgar:} en este diseño la base del pulgar es una prolongación fija de la palma y no gira. Solo tiene una falange móvil, de $L_p = 30.073\,\mathrm{mm}$, unida por un eslabón. Su centro de rotación, medido en el CAD respecto a la MCP del índice, está en $(-67.45,\,-53.56)\,\mathrm{mm}$. En reposo apunta a $-85^\circ$ y se supone que se flexiona hacia los dedos hasta $90^\circ$.
+  \item \textbf{Grosor de los dedos:} los dedos se modelan como barras con un medio grosor de $7\,\mathrm{mm}$, de modo que el objeto toca la superficie del dedo y no su eje.
+\end{itemize}
+
+\textbf{Supuestos del modelo de agarre:} (i) el pulgar se proyecta sobre el plano de flexión del índice, aunque en 3D está desplazado hacia un lado; (ii) el contorno de la palma se tomó de forma aproximada del CAD; (iii) cada dedo tiene su propio hilo de nylon, y todos se tensan a la vez con la flexión del codo.
+
+% ------------------------------------------------------------
+\section{Tipos de agarre}
+% ------------------------------------------------------------
+La Flexy Hand es una mano \emph{subactuada}: un solo movimiento del usuario (la flexión del codo) tensa todos los tendones a la vez, de modo que los dedos cierran juntos y no se pueden controlar por separado. El pulgar tiene una sola articulación y está fijo en oposición. Por eso la mano hace principalmente agarres de \emph{envolver}.
+
+\begin{table}[H]
+\centering
+\caption{Agarres posibles con la Flexy Hand.}
+\label{tab:agarres}
+\begin{tabular}{l l p{7.3cm}}
+\toprule
+Agarre & ¿Posible? & Comentario \\
+\midrule
+Cilíndrico (de fuerza) & Sí (principal) & Cuatro dedos, pulgar y palma envuelven el objeto. \\
+Esférico & Sí, limitado & Los dedos no se abren en abanico; solo tocan la esfera los dedos que quedan enfrente. \\
+Gancho & Sí & Dedos flexionados sin participación del pulgar (p.\ ej.\ el asa de una bolsa). \\
+Pinza de punta (índice--pulgar) & Limitada & Solo se alcanza en una postura intermedia específica que el usuario no puede controlar (Sección~\ref{sec:pinza}). \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ------------------------------------------------------------
+\section{Tamaño máximo y mínimo de los objetos}
+% ------------------------------------------------------------
+Se usaron los siguientes criterios para el agarre cilíndrico:
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Máximo:} el cilindro más grande que toca \emph{simultáneamente} la palma, la falange distal del índice y el pulgar, con el centro del objeto dentro del triángulo formado por los tres contactos. Si el centro queda por fuera, los contactos no pueden equilibrar el objeto y este se sale de la mano.
+  \item \textbf{Mínimo:} con la mano completamente cerrada ($\theta_1=\theta_2=\theta_3=\theta_p=90^\circ$), el cilindro más grande que cabe en el espacio entre la palma, el índice y el pulgar. Un objeto más pequeño ya no queda apretado.
+\end{itemize}
+
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=0.55mm,y=0.55mm]
+  % ---------- MAXIMO
+  \begin{scope}
+    \node[udea,font=\bfseries] at (-10,25) {Máximo: $D \approx 108\,\mathrm{mm}$};
+    \fill[udea!12] (0,10) -- (-95,10) -- (-95,-14) -- (-86.1,-16.2) -- (-79.3,-47.7) -- (-64.1,-48.5) -- (-62.1,-46.4) -- (-60,-28.6) -- (-51.8,-23.1) -- (-36.7,-19.6) -- (-20.2,-16.2) -- (-9.2,-12.1) -- (-2.3,-5.2) -- cycle;
+    \draw[udea,line width=0.4pt] (0,10) -- (-95,10) -- (-95,-14) -- (-86.1,-16.2) -- (-79.3,-47.7) -- (-64.1,-48.5) -- (-62.1,-46.4) -- (-60,-28.6) -- (-51.8,-23.1) -- (-36.7,-19.6) -- (-20.2,-16.2) -- (-9.2,-12.1) -- (-2.3,-5.2) -- cycle;
+    \fill[tendon!20] (0,-65.5) circle (54); \draw[tendon,line width=0.8pt] (0,-65.5) circle (54);
+    \draw[gris!50,line width=7.7mm,line cap=round,line join=round] (0,0) -- (35.44,-11.52) -- (53.07,-29.15) -- (58.50,-49.43);
+    \draw[black!75,line width=1pt] (0,0) -- (35.44,-11.52) -- (53.07,-29.15) -- (58.50,-49.43);
+    \draw[gris!50,line width=7.7mm,line cap=round] (-67.45,-53.56) -- (-59.16,-82.47);
+    \draw[black!75,line width=1pt] (-67.45,-53.56) -- (-59.16,-82.47);
+    \foreach \p in {(0,0),(35.44,-11.52),(53.07,-29.15),(-67.45,-53.56)} \fill[fuerza] \p circle (1.5);
+    \node[font=\small,align=center] at (-10,-135) {$\theta_1=18^\circ$, $\theta_2=27^\circ$, $\theta_3=30^\circ$, $\theta_p\approx 11^\circ$};
+  \end{scope}
+  % ---------- MINIMO
+  \begin{scope}[shift={(190,0)}]
+    \node[udea,font=\bfseries] at (-35,25) {Mínimo: $D \approx 23\,\mathrm{mm}$};
+    \fill[udea!12] (0,10) -- (-95,10) -- (-95,-14) -- (-86.1,-16.2) -- (-79.3,-47.7) -- (-64.1,-48.5) -- (-62.1,-46.4) -- (-60,-28.6) -- (-51.8,-23.1) -- (-36.7,-19.6) -- (-20.2,-16.2) -- (-9.2,-12.1) -- (-2.3,-5.2) -- cycle;
+    \draw[udea,line width=0.4pt] (0,10) -- (-95,10) -- (-95,-14) -- (-86.1,-16.2) -- (-79.3,-47.7) -- (-64.1,-48.5) -- (-62.1,-46.4) -- (-60,-28.6) -- (-51.8,-23.1) -- (-36.7,-19.6) -- (-20.2,-16.2) -- (-9.2,-12.1) -- (-2.3,-5.2) -- cycle;
+    \fill[tendon!20] (-43.75,-33) circle (11.4); \draw[tendon,line width=0.8pt] (-43.75,-33) circle (11.4);
+    \draw[gris!50,line width=7.7mm,line cap=round,line join=round] (0,0) -- (0,-37.27) -- (-24.94,-37.27) -- (-24.94,-16.27);
+    \draw[black!75,line width=1pt] (0,0) -- (0,-37.27) -- (-24.94,-37.27) -- (-24.94,-16.27);
+    \draw[gris!50,line width=7.7mm,line cap=round] (-67.45,-53.56) -- (-37.49,-50.94);
+    \draw[black!75,line width=1pt] (-67.45,-53.56) -- (-37.49,-50.94);
+    \foreach \p in {(0,0),(0,-37.27),(-24.94,-37.27),(-67.45,-53.56)} \fill[fuerza] \p circle (1.5);
+    \node[font=\small,align=center] at (-35,-80) {Mano cerrada: todas las articulaciones a $90^\circ$};
+  \end{scope}
+\end{tikzpicture}
+\caption{Cilindro máximo y mínimo en el modelo plano. Verde: palma. Gris: dedos con su grosor. Azul: objeto. Puntos naranjas: articulaciones.}
+\label{fig:maxmin}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Rango de tamaños para el agarre cilíndrico.}
+\label{tab:rango}
+\begin{tabular}{l c c}
+\toprule
+ & Sin grosor (ejes) & Con grosor de los dedos \\
+\midrule
+Diámetro máximo & $\approx 114\,\mathrm{mm}$ & $\approx 108\,\mathrm{mm}$ \\
+Diámetro mínimo & $\approx 30\,\mathrm{mm}$ & $\approx 23\,\mathrm{mm}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+En el diseño real el pulgar está desplazado hacia un lado de la palma, por lo que el diámetro máximo efectivo probablemente es menor que el del modelo plano.
+
+\subsection{Pinza de punta}
+\label{sec:pinza}
+Con la mano totalmente cerrada las puntas del índice y del pulgar quedan a unos $37\,\mathrm{mm}$ entre ejes. Sin embargo, el modelo muestra que se tocan en una postura intermedia: $\theta_1 \approx 85^\circ$, $\theta_2 \approx 60^\circ$, $\theta_3 \approx 0^\circ$ y $\theta_p \approx 64^\circ$ (Figura~\ref{fig:pinza}).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=0.6mm,y=0.6mm]
+  \fill[udea!12] (0,10) -- (-95,10) -- (-95,-14) -- (-86.1,-16.2) -- (-79.3,-47.7) -- (-64.1,-48.5) -- (-62.1,-46.4) -- (-60,-28.6) -- (-51.8,-23.1) -- (-36.7,-19.6) -- (-20.2,-16.2) -- (-9.2,-12.1) -- (-2.3,-5.2) -- cycle;
+  \draw[udea,line width=0.4pt] (0,10) -- (-95,10) -- (-95,-14) -- (-86.1,-16.2) -- (-79.3,-47.7) -- (-64.1,-48.5) -- (-62.1,-46.4) -- (-60,-28.6) -- (-51.8,-23.1) -- (-36.7,-19.6) -- (-20.2,-16.2) -- (-9.2,-12.1) -- (-2.3,-5.2) -- cycle;
+  \draw[gris!50,line width=8.4mm,line cap=round,line join=round] (0,0) -- (3.25,-37.13) -- (-17.18,-51.43) -- (-34.38,-63.47);
+  \draw[black!75,line width=1pt] (0,0) -- (3.25,-37.13) -- (-17.18,-51.43) -- (-34.38,-63.47);
+  \draw[gris!50,line width=8.4mm,line cap=round] (-67.45,-53.56) -- (-39.37,-64.34);
+  \draw[black!75,line width=1pt] (-67.45,-53.56) -- (-39.37,-64.34);
+  \foreach \p in {(0,0),(3.25,-37.13),(-17.18,-51.43),(-67.45,-53.56)} \fill[fuerza] \p circle (1.4);
+  \draw[tendon,line width=0.8pt] (-36.9,-64) circle (4);
+  \node[tendon,font=\small,anchor=north] at (-36.9,-72) {contacto punta con punta};
+\end{tikzpicture}
+\caption{Postura de pinza de punta en el modelo plano.}
+\label{fig:pinza}
+\end{figure}
+
+La pinza es geométricamente posible, pero poco confiable:
+\begin{enumerate}[leftmargin=*]
+  \item Por la subactuación, el usuario no elige la postura. El reparto del giro entre articulaciones depende de la rigidez de cada bisagra, y según la Sección~5 la DIP y la PIP tienden a cerrar primero, con lo que las puntas se cruzan sin encontrarse.
+  \item El contacto es puntual y depende casi solo de la fricción.
+  \item Como en 3D el pulgar está a un lado, lo más probable es que toque el costado del índice: en la práctica sería una \emph{pinza lateral} (tipo llave) más que punta con punta.
+\end{enumerate}
+
+% ------------------------------------------------------------
+\section{Análisis de dos objetos}
+% ------------------------------------------------------------
+Se escogieron dos objetos de geometrías diferentes dentro del rango de la Tabla~\ref{tab:rango}: una botella de agua (cilindro) y una pelota de golf (esfera). Para cada uno se buscó en el modelo de GeoGebra una postura en la que el objeto queda sujeto entre la palma, el índice y el pulgar (Figura~\ref{fig:objetos}). En estas posturas se usaron los ejes de las falanges, sin el grosor de los dedos.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=0.62mm,y=0.62mm]
+  % ---------- BOTELLA
+  \begin{scope}
+    \node[udea,font=\bfseries] at (-40,22) {Objeto 1: botella, $D = 70\,\mathrm{mm}$};
+    \fill[udea!12] (0,10) -- (-95,10) -- (-95,-14) -- (-86.1,-16.2) -- (-79.3,-47.7) -- (-64.1,-48.5) -- (-62.1,-46.4) -- (-60,-28.6) -- (-51.8,-23.1) -- (-36.7,-19.6) -- (-20.2,-16.2) -- (-9.2,-12.1) -- (-2.3,-5.2) -- cycle;
+    \draw[udea,line width=0.4pt] (0,10) -- (-95,10) -- (-95,-14) -- (-86.1,-16.2) -- (-79.3,-47.7) -- (-64.1,-48.5) -- (-62.1,-46.4) -- (-60,-28.6) -- (-51.8,-23.1) -- (-36.7,-19.6) -- (-20.2,-16.2) -- (-9.2,-12.1) -- (-2.3,-5.2) -- cycle;
+    \fill[tendon!20] (-18.8,-52.1) circle (35); \draw[tendon,line width=0.8pt] (-18.8,-52.1) circle (35);
+    \draw[black!70,line width=2.2pt,line cap=round,line join=round] (0,0) -- (16.34,-33.5) -- (18.08,-58.37) -- (7.9,-76.74);
+    \draw[black!70,line width=2.2pt,line cap=round] (-64.1,-48.5) -- (-67.45,-53.56) -- (-46.18,-74.83);
+    \foreach \p in {(0,0),(16.34,-33.5),(18.08,-58.37),(-67.45,-53.56)} \fill[fuerza] \p circle (1.6);
+    \foreach \p in {(-26.0,-17.4),(17.5,-49.6),(12.1,-69.2),(-46.2,-74.8)} \draw[black,fill=white,line width=0.8pt] \p circle (1.7);
+    \node[font=\small,align=center] at (-40,-100) {$\theta_1=64^\circ$, $\theta_2=22^\circ$, $\theta_3=33^\circ$, $\theta_p=40^\circ$};
+  \end{scope}
+  % ---------- GOLF
+  \begin{scope}[shift={(150,0)}]
+    \node[udea,font=\bfseries] at (-40,22) {Objeto 2: pelota de golf, $D = 43\,\mathrm{mm}$};
+    \fill[udea!12] (0,10) -- (-95,10) -- (-95,-14) -- (-86.1,-16.2) -- (-79.3,-47.7) -- (-64.1,-48.5) -- (-62.1,-46.4) -- (-60,-28.6) -- (-51.8,-23.1) -- (-36.7,-19.6) -- (-20.2,-16.2) -- (-9.2,-12.1) -- (-2.3,-5.2) -- cycle;
+    \draw[udea,line width=0.4pt] (0,10) -- (-95,10) -- (-95,-14) -- (-86.1,-16.2) -- (-79.3,-47.7) -- (-64.1,-48.5) -- (-62.1,-46.4) -- (-60,-28.6) -- (-51.8,-23.1) -- (-36.7,-19.6) -- (-20.2,-16.2) -- (-9.2,-12.1) -- (-2.3,-5.2) -- cycle;
+    \fill[tendon!20] (-39.8,-42.0) circle (21.5); \draw[tendon,line width=0.8pt] (-39.8,-42.0) circle (21.5);
+    \draw[black!70,line width=2.2pt,line cap=round,line join=round] (0,0) -- (0,-37.27) -- (-16.03,-56.37) -- (-35.76,-63.55);
+    \draw[black!70,line width=2.2pt,line cap=round] (-64.1,-48.5) -- (-67.45,-53.56) -- (-40.19,-66.27);
+    \foreach \p in {(0,0),(0,-37.27),(-16.03,-56.37),(-67.45,-53.56)} \fill[fuerza] \p circle (1.6);
+    \foreach \p in {(-44.6,-21.4),(-32.4,-62.3),(-49.2,-62.1)} \draw[black,fill=white,line width=0.8pt] \p circle (1.7);
+    \node[font=\small,align=center] at (-40,-100) {$\theta_1=90^\circ$, $\theta_2=40^\circ$, $\theta_3=30^\circ$, $\theta_p=60^\circ$};
+  \end{scope}
+\end{tikzpicture}
+\caption{Posturas de agarre de los dos objetos en el modelo de GeoGebra. Puntos naranjas: articulaciones. Círculos blancos: contactos con el objeto.}
+\label{fig:objetos}
+\end{figure}
+
+\subsection{Objeto 1: botella de agua de 600 mL (cilindro)}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Geometría:} $D \approx 70\,\mathrm{mm}$; $m \approx 0.62\,\mathrm{kg}$.
+  \item \textbf{Agarre:} cilíndrico (de fuerza), con la botella vertical.
+  \item \textbf{Postura:} $\theta_1 = 64^\circ$, $\theta_2 = 22^\circ$, $\theta_3 = 33^\circ$, $\theta_p = 40^\circ$. La apertura entre las puntas es de $54.1\,\mathrm{mm}$, menor que el diámetro, de modo que la botella queda encerrada.
+  \item \textbf{Dedos que intervienen:} índice, medio, anular y meñique, porque la botella cubre el ancho de los cuatro dedos de $15\,\mathrm{mm}$, además del pulgar.
+  \item \textbf{Contactos:} la palma, las falanges media y distal de cada dedo y la punta del pulgar. Considerando los cuatro dedos como un conjunto, se toman $n = 6$ contactos efectivos.
+\end{itemize}
+
+\subsection{Objeto 2: pelota de golf (esfera)}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Geometría:} $D \approx 43\,\mathrm{mm}$ (cerca del mínimo); $m \approx 0.046\,\mathrm{kg}$.
+  \item \textbf{Agarre:} esférico. La pelota queda apoyada contra la palma y sostenida desde abajo por las puntas del índice y del pulgar.
+  \item \textbf{Postura:} $\theta_1 = 90^\circ$, $\theta_2 = 40^\circ$, $\theta_3 = 30^\circ$, $\theta_p = 60^\circ$. La apertura entre las puntas es de unos $5\,\mathrm{mm}$, mucho menor que el diámetro, así que la pelota no puede salir por abajo.
+  \item \textbf{Dedos que intervienen:} solo el índice y el medio, porque los dedos no se pueden abrir hacia los lados y la esfera solo toca los que tiene enfrente, más el pulgar.
+  \item \textbf{Contactos:} la palma, las falanges distales del índice y del medio y la falange del pulgar, todos casi puntuales: $n = 4$.
+\end{itemize}
+
+\subsection{Fuerzas de agarre}
+El peso del objeto se sostiene por fricción en los contactos. Con $n$ contactos que aplican la misma fuerza normal $N$:
+\begin{equation}
+\mu\sum N \ge m\,g \;\Rightarrow\; N \ge \frac{m\,g}{n\,\mu}
+\end{equation}
+La tensión del nylon de cada dedo se obtiene con las ecuaciones de la Sección~5, suponiendo que la fuerza actúa en la falange distal (caso conservador). En ambas posturas la articulación crítica es la MCP:
+\begin{itemize}[leftmargin=*]
+  \item Botella ($\theta_2=22^\circ$, $\theta_3=33^\circ$): $T_{MCP} = 7.75\times N$.
+  \item Pelota de golf ($\theta_2=40^\circ$, $\theta_3=30^\circ$): $T_{MCP} = 6.78\times N$.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{Fuerza normal mínima por contacto y tensión del nylon por dedo.}
+\label{tab:objetos}
+\begin{tabular}{l c c c c c}
+\toprule
+ & & \multicolumn{2}{c}{$\mu = 0.3$ (PLA)} & \multicolumn{2}{c}{$\mu = 0.6$ (yema de goma)} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Objeto & $n$ & $N$ (N) & $T$ (N) & $N$ (N) & $T$ (N) \\
+\midrule
+Botella 600 mL & 6 & 3.38 & 26.2 & 1.69 & 13.1 \\
+Pelota de golf & 4 & 0.375 & 2.54 & 0.19 & 1.27 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La botella pesa unas 13 veces más que la pelota y exige unas 10 veces más tensión por dedo, pero reparte la carga en más contactos de mayor superficie. La pelota requiere poca fuerza, pero la sujetan pocos contactos puntuales, por lo que el agarre es más inestable: una fuerza lateral pequeña la hace rodar fuera de la mano.
+
+% ------------------------------------------------------------
+\section{Limitaciones mecánicas del agarre}
+% ------------------------------------------------------------
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Fricción baja del PLA:} con $\mu = 0.3$ la fuerza necesaria es el doble que con yemas de TPU o goma ($\mu \approx 0.6$).
+  \item \textbf{Relación entre $T$ y $F$:} el nylon debe jalar entre 6 y 10 veces la fuerza de contacto (Sección~5), y esa tensión sale del codo del usuario. La masa máxima que se puede sostener es $m_{máx} = n\,\mu\,T_{máx}/(g\cdot c)$, donde $c$ es el coeficiente $T/F$ de la postura.
+  \item \textbf{Recorrido limitado del tendón:} cerrar completamente un dedo exige unos $31\,\mathrm{mm}$ de nylon.
+  \item \textbf{Subactuación:} no hay control independiente de los dedos ni de la fuerza, y la secuencia de cierre depende de la rigidez de las bisagras.
+  \item \textbf{Dedos rígidos y contactos casi puntuales:} no se adaptan a la forma del objeto, sobre todo en esferas y objetos irregulares.
+  \item \textbf{Rango de tamaños:} objetos de menos de unos $23\,\mathrm{mm}$ no quedan apretados en agarre de fuerza, y la pinza de punta no es confiable.
+  \item \textbf{Durabilidad:} fatiga de las bisagras flexibles y desgaste del nylon en los canales.
+\end{enumerate}
+
+% ------------------------------------------------------------
+\section{Conclusiones}
+% ------------------------------------------------------------
+\begin{itemize}[leftmargin=*]
+  \item En el dedo de la Flexy Hand, la articulación MCP soporta el mayor torque, porque el brazo de la fuerza de contacto suma las tres falanges. Con el dedo extendido, el diseño requiere $T = 10.19\,F$. Al flexionar el dedo esta exigencia baja, y a partir de unos $45^\circ$ la articulación crítica puede pasar a ser la PIP.
+  \item El brazo de palanca del tendón define un compromiso entre fuerza y recorrido. Con el tendón a $6\,\mathrm{mm}$ se requiere la mitad de tensión que con $3\,\mathrm{mm}$, lo que reduce el esfuerzo sobre el nylon, las bisagras y el usuario, pero exige el doble de recorrido del tendón, que en este diseño proviene de la flexión del codo y es limitado. Con $3\,\mathrm{mm}$ el dedo cierra con poco recorrido, pero con el doble de carga sobre el nylon, las bisagras y los anclajes.
+  \item El diseño real usa un brazo creciente de la DIP ($0.00468\,\mathrm{m}$) a la MCP ($0.008165\,\mathrm{m}$): asigna más brazo a la articulación que necesita más torque, a costa de un recorrido total de unos $0.031\,\mathrm{m}$ para flexionar $90^\circ$ cada articulación.
+  \item Por ser una mano subactuada, la Flexy Hand realiza principalmente agarres de envolver (cilíndrico, esférico y gancho). La pinza de punta es geométricamente posible, pero el usuario no puede controlar la postura necesaria.
+  \item Según el modelo plano, el agarre cilíndrico admite objetos de unos $23\,\mathrm{mm}$ a $108\,\mathrm{mm}$ de diámetro, considerando el grosor de los dedos. El máximo real probablemente es menor, porque en 3D el pulgar está desplazado hacia un lado.
+  \item Los objetos cilíndricos medianos, como la botella, son los más adecuados: reparten la carga en varios contactos, aunque exigen tensiones del orden de $26\,\mathrm{N}$ por dedo con PLA. Las esferas pequeñas, como la pelota de golf, requieren poca fuerza, pero el agarre es inestable por los pocos contactos puntuales.
+  \item La fuerza de agarre está limitada sobre todo por la baja fricción del PLA y por la tensión que el usuario puede generar con el codo. Las mejoras más directas son yemas de alta fricción (TPU o goma), que reducen a la mitad la fuerza necesaria, y un análisis 3D de la posición del pulgar.
+\end{itemize}
+
+% ------------------------------------------------------------
+\begin{thebibliography}{9}
+\bibitem{uribe_fuerzas} J. Uribe Pérez, \emph{Flexyhand position and force analysis}, notas de clase, Biomecánica Computacional, Universidad de Antioquia.
+\bibitem{uribe_cad} J. Uribe Pérez, \emph{Flexyhand CAD design}, notas de clase, Biomecánica Computacional, Universidad de Antioquia.
+\bibitem{drelich} E. Drelich, J. Tracz, A. Cisowski, M. Kowalik, A. Figurski, M. Kwacz \emph{et al.}, ``Force prediction in the cylindrical grip for a model of hand prosthesis,'' \emph{Scientific Reports}, vol.~13, no.~1, p.~17205, 2023.
+\bibitem{neethan} R. Neethan, S. Nidershan, V. Mugilgeethan, T. Tharsika, A. Anburuvel, ``A study of three-dimensional (3-D) printed prosthetic upper limb models in local context,'' \emph{Materials Today: Proceedings}, vol.~23, pp.~8--11, 2020.
+\end{thebibliography}
+
+\end{document}

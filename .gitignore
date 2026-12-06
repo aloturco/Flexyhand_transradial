@@ -1,0 +1,23 @@
+# LaTeX: archivos auxiliares de compilación
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.bbl
+*.blg
+
+# Sistema operativo y Google Drive
+desktop.ini
+Thumbs.db
+.DS_Store
+*.tmp
+
+# Copias de seguridad de Fusion 360
+*.f3d.bak
+~*
+
+# Material del curso y artículos con derechos de autor (no se publican)
+material_curso/
