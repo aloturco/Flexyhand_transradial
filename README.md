@@ -5,7 +5,7 @@ Análisis de una prótesis de mano tipo **Flexy Hand** accionada por tendones de
 1. **¿Cuánta tensión necesita el tendón y cómo cambia si se aleja del eje de la articulación?**
 2. **¿Qué agarres puede hacer la mano y qué tamaños de objeto puede sujetar?**
 
-Proyecto del curso **Biomecánica Computacional**, Programa de Bioingeniería, Facultad de Ingeniería, Universidad de Antioquia (semestre 2025-2).
+Proyecto del curso **Biomecánica Computacional**, Programa de Bioingeniería, Facultad de Ingeniería, Universidad de Antioquia (semestre 2026-2).
 
 **Autores:** Alejandro Loturco Acevedo y Rubén Darío Caro López
 **Profesora:** Juliana Uribe Pérez
